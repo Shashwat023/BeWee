@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Shuru crypto spike (WASM)</title>
+    <style>
+      body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; }
+      pre { background: #f4f4f2; padding: 12px; border-radius: 8px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>Crypto spike in the browser (WASM)</h1>
+    <h2>vodozemac (Olm + Megolm)</h2>
+    <pre id="olm">running…</pre>
+    <h2>OpenMLS</h2>
+    <pre id="mls">running…</pre>
+    <script type="module">
+      async function run(id, path) {
+        const el = document.getElementById(id);
+        try {
+          const mod = await import(path);
+          await mod.default();
+          const t0 = performance.now();
+          const rt = mod.roundtrip();
+          const t1 = performance.now();
+          const sc = mod.scenario();
+          const t2 = performance.now();
+          el.textContent = `${rt}  (${(t1 - t0).toFixed(1)} ms)\n\nscenario (${(t2 - t1).toFixed(1)} ms):\n${sc}`;
+        } catch (e) {
+          el.textContent = 'ERROR: ' + (e && e.stack ? e.stack : e);
+        }
+      }
+      await run('olm', '../pkg/olm/olm_wasm.js');
+      await run('mls', '../pkg/mls/mls_wasm.js');
+      document.title = 'done';
+    </script>
+  </body>
+</html>

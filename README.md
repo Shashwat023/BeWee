@@ -38,7 +38,7 @@ No system is "unhackable" or "zero trace". Shuru aims to *minimise* what anyone 
 | Web client: two peers chatting over a WebRTC DataChannel | ✅ skeleton |
 | Auto-reconnect, queued messages, delivery acks | ✅ skeleton (in-memory) |
 | TURN relay fallback (local coturn, relay-only mode) | ✅ tested over UDP, see [TURN test results](docs/turn-test-results.md) |
-| End-to-end encryption (OpenMLS vs vodozemac) | 🔬 being evaluated, see [crypto spike plan](docs/crypto-spike-plan.md) |
+| End-to-end encryption (OpenMLS vs vodozemac) | 🔬 spike done for native + WASM, leaning OpenMLS; Android/Tauri legs pending. See [spike results](docs/crypto-spike-results.md) |
 | Device identity, QR pairing, trusted devices | ⏳ Phase 1 |
 | Encrypted local history and multi-device sync | ⏳ |
 | Encrypted offline mailbox | ⏳ |

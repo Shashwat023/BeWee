@@ -76,6 +76,8 @@ The encrypted mailbox moves from Phase 5 to Phase 3 or 4. Without it, real users
 
 **How we decide:** by running the crypto spike in `crypto-spike-plan.md`. Feature lists alone are not enough to decide.
 
+**Status (2026-12-10):** Stage 2 and the native + WASM legs of Stage 1 are done. Both libraries passed. The recommendation leans towards **OpenMLS**, because revocation and rekeying are enforced by the protocol, while vodozemac leaked to a revoked device when a sender's device list was stale. It is still conditional on the Android and Tauri legs, an ordering (DS) design, and an audit check. See [crypto-spike-results.md](crypto-spike-results.md).
+
 ### Other open items (from the initial doc)
 - Account recovery when every trusted device is lost.
 - The exact QR pairing protocol and its verification UX.
