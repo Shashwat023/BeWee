@@ -1,0 +1,13 @@
+# Local TURN/STUN server for testing the relay fallback.
+# DEV ONLY: static test credentials, no TLS. Do not deploy this config.
+services:
+  coturn:
+    image: coturn/coturn:latest
+    command: ["-c", "/etc/coturn/turnserver.conf"]
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+    ports:
+      - "3478:3478/udp"
+      - "3478:3478/tcp"
+      - "49160-49200:49160-49200/udp"
+    restart: unless-stopped

@@ -1,0 +1,83 @@
+# Shuru: Architecture Decisions
+
+**Status:** Working draft, 2026-12-10
+**Companion to:** `private_p2p_project_initial_documentation.md`
+
+This file records which architecture decisions are **locked** and which are still **open**.
+A locked decision can still change later, but only through a new decision entry that says why.
+
+---
+
+## Locked decisions
+
+### AD-1: Shared Rust core as the target architecture
+- Protocol, crypto, session and sync logic live in one Rust library (`shuru-core`).
+- **Web** uses it through WASM. **Desktop** uses it through Tauri. **Android** uses it through UniFFI and Kotlin bindings.
+- **Caveat:** we have to prove each target in an actual build. A library listing a target is not proof that it works there. Tauri needs its own platform integration; dropping in the UniFFI bindings is not enough.
+
+### AD-2: Platform order
+1. Web (TypeScript) prototype: two browser tabs messaging each other.
+2. Desktop (Tauri).
+3. Android (Kotlin).
+
+The web client is treated as the **least-trusted** client. Its JavaScript is loaded from a server on every visit, so a compromised server could ship malicious code. Desktop and Android are the long-term trusted clients.
+
+### AD-3: Directory-less, invite-based contacts
+- There is no username or phone directory.
+- Contacts are added with an invite link or a QR code that users exchange out of band.
+- The signaling server only sees random rendezvous IDs that rotate. It never sees real identities.
+
+### AD-4: Self-hosted infrastructure
+| Component | Role | What it sees |
+|---|---|---|
+| Signaling (WebSocket) | Exchanges SDP and ICE so peers can find each other | Rendezvous IDs, IPs, timing |
+| TURN (coturn) | **Transport relay**, used only when a direct connection fails | Ciphertext, IPs, timing, volume |
+| Mailbox | **Persistent ciphertext storage** for offline delivery, with a TTL | Ciphertext, recipient mailbox ID, size, timing |
+
+TURN and the mailbox are different things:
+- TURN relays traffic in transit and stores nothing.
+- The mailbox does store data. Choosing it means accepting that some encrypted data and metadata will exist on a server for a limited time.
+
+### AD-5: Offline delivery is pulled earlier
+The encrypted mailbox moves from Phase 5 to Phase 3 or 4. Without it, real users can't message someone who is offline, and two devices of the same user can't sync unless both are online at the same time.
+
+### AD-6: MVP threat model (starting point)
+**In scope:**
+- Network attackers (passive and active).
+- A curious or compromised signaling, TURN or mailbox server.
+- A stolen device that is locked.
+- **A malicious or compromised client update.** This covers supply chain risk, the web JS serving risk, and update signing.
+- **Device revocation.** A revoked device must not be able to read new messages.
+
+**Out of scope for MVP:**
+- A compromised device that is unlocked.
+- A malicious recipient (screenshots, copying).
+- Global passive adversaries doing metadata or traffic analysis.
+
+---
+
+## Open decisions
+
+### OD-1: E2EE protocol and library (NOT locked)
+**Candidates:**
+- **OpenMLS** (IETF MLS, RFC 9420)
+  - Designed for two or more clients, with asynchronous membership changes.
+  - Prototype this one first.
+- **vodozemac** (Olm / Double Ratchet)
+  - Has a security audit with no significant findings.
+  - A mature 1:1 model.
+
+**Important correction:** MLS does **not** solve multi-device by itself. With either library we still have to design:
+- per-device identity and credentials,
+- device enrollment and authorization by an existing trusted device,
+- key package distribution (who hosts it, and how it is authenticated),
+- revocation, and what it does to existing sessions and group state,
+- message delivery and ordering (for MLS, commit ordering and a delivery service).
+
+**How we decide:** by running the crypto spike in `crypto-spike-plan.md`. Feature lists alone are not enough to decide.
+
+### Other open items (from the initial doc)
+- Account recovery when every trusted device is lost.
+- The exact QR pairing protocol and its verification UX.
+- The active-device viewing lock policy. Proposed: defer it to Phase 4 as a UX deterrent, not a security guarantee.
+- Sync protocol details: message IDs, ordering, acknowledgements, conflict handling.

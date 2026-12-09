@@ -1,0 +1,18 @@
+{
+  "name": "shuru",
+  "private": true,
+  "description": "Privacy-focused, local-first P2P messenger (walking skeleton).",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:signaling": "npm run dev -w @shuru/signaling",
+    "dev:web": "npm run dev -w @shuru/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
