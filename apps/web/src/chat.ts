@@ -3,7 +3,7 @@ import type { FrameCipher } from './cipher.ts';
 import { config } from './config.ts';
 import { decodeFrame, encodeFrame, MAX_TEXT_LENGTH, type Frame } from './frames.ts';
 import { randomId } from './ids.ts';
-import { PeerLink } from './peer.ts';
+import { PeerLink, type RouteInfo } from './peer.ts';
 import { SignalingClient, type SignalingStatus } from './signaling.ts';
 
 export type DeliveryStatus = 'queued' | 'sent' | 'delivered';
@@ -21,6 +21,8 @@ export type PeerStatus = 'waiting' | 'connecting' | 'connected' | 'reconnecting'
 export type SessionView = {
   signaling: SignalingStatus;
   peer: PeerStatus;
+  /** Route of the current connection, once connected. */
+  route: RouteInfo | null;
   error: string | null;
 };
 
@@ -34,11 +36,13 @@ export type SessionView = {
  */
 export class ChatSession {
   readonly messages = new Map<string, ChatMessage>();
-  readonly view: SessionView = { signaling: 'connecting', peer: 'waiting', error: null };
+  readonly view: SessionView = { signaling: 'connecting', peer: 'waiting', route: null, error: null };
 
   private readonly signaling: SignalingClient;
   private link: PeerLink | null = null;
   private flushing = false;
+  private renegotiateAttempt = 0;
+  private renegotiateTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     room: string,
@@ -60,6 +64,7 @@ export class ChatSession {
   }
 
   stop(): void {
+    clearTimeout(this.renegotiateTimer);
     this.closeLink();
     this.signaling.stop();
   }
@@ -123,8 +128,17 @@ export class ChatSession {
       onChannelOpen: () => {
         if (this.link !== link) return;
         this.view.peer = 'connected';
+        this.renegotiateAttempt = 0;
         this.onChange();
         void this.flush();
+        link
+          .getRoute()
+          .then((route) => {
+            if (this.link !== link) return;
+            this.view.route = route;
+            this.onChange();
+          })
+          .catch(() => {});
       },
       onChannelClose: () => {
         if (this.link !== link) return;
@@ -151,18 +165,28 @@ export class ChatSession {
   }
 
   private closeLink(): void {
+    this.view.route = null;
     if (!this.link) return;
     this.link.close();
     this.link = null;
     this.requeueUnacknowledged();
   }
 
-  /** Tear down the broken connection and negotiate a fresh one via the signaling server. */
+  /**
+   * Tear down the broken connection and negotiate a fresh one via the
+   * signaling server, with exponential backoff (1s .. 30s, jittered) so a
+   * long outage (e.g. TURN down) doesn't hammer the signaling server.
+   */
   private renegotiate(): void {
     this.closeLink();
     this.view.peer = 'reconnecting';
     this.onChange();
-    this.signaling.rejoin();
+
+    clearTimeout(this.renegotiateTimer);
+    const exp = Math.min(30_000, 1_000 * 2 ** this.renegotiateAttempt);
+    const delay = exp / 2 + Math.random() * (exp / 2);
+    this.renegotiateAttempt += 1;
+    this.renegotiateTimer = setTimeout(() => this.signaling.rejoin(), delay);
   }
 
   // ---- messages ----

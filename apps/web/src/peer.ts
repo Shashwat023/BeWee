@@ -12,8 +12,22 @@ type PeerLinkOptions = {
   onFailed(): void;
 };
 
+export type RouteInfo = {
+  /** host | srflx | prflx | relay */
+  localType: string;
+  remoteType: string;
+  protocol: string | undefined;
+};
+
 /** How long a "disconnected" connection may try to recover before we give up. */
 const DISCONNECTED_GRACE_MS = 5_000;
+
+/**
+ * A connection attempt that hasn't opened its channel by now is treated as
+ * failed. Needed because an attempt with zero ICE candidates (e.g. TURN
+ * unreachable in relay-only mode) never reaches the 'failed' state on its own.
+ */
+const CONNECT_TIMEOUT_MS = 15_000;
 
 /**
  * One WebRTC connection attempt between two peers.
@@ -25,6 +39,7 @@ export class PeerLink {
   private pendingCandidates: RTCIceCandidateInit[] = [];
   private remoteDescriptionSet = false;
   private disconnectTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly connectTimer: ReturnType<typeof setTimeout>;
   private closed = false;
 
   constructor(private readonly opts: PeerLinkOptions) {
@@ -47,6 +62,10 @@ export class PeerLink {
     };
 
     this.pc.ondatachannel = ({ channel }) => this.attachChannel(channel);
+
+    this.connectTimer = setTimeout(() => {
+      if (!this.isOpen) this.fail();
+    }, CONNECT_TIMEOUT_MS);
 
     this.pc.onconnectionstatechange = () => {
       const state = this.pc.connectionState;
@@ -97,6 +116,36 @@ export class PeerLink {
     }
   }
 
+  /**
+   * How the selected ICE path is routed, from the local candidate's type:
+   * 'relay' = through TURN; 'host' / 'srflx' / 'prflx' = direct.
+   */
+  async getRoute(): Promise<RouteInfo | null> {
+    const stats = await this.pc.getStats();
+    let pairId: string | undefined;
+    stats.forEach((s) => {
+      if (s.type === 'transport' && s.selectedCandidatePairId) pairId = s.selectedCandidatePairId;
+    });
+    // Firefox has no transport.selectedCandidatePairId; fall back to the selected/nominated pair.
+    if (!pairId) {
+      stats.forEach((s) => {
+        if (s.type === 'candidate-pair' && (s.selected || (s.nominated && s.state === 'succeeded'))) {
+          pairId = s.id;
+        }
+      });
+    }
+    const pair = pairId ? stats.get(pairId) : undefined;
+    if (!pair) return null;
+    const local = stats.get(pair.localCandidateId);
+    const remote = stats.get(pair.remoteCandidateId);
+    if (!local || !remote) return null;
+    return {
+      localType: local.candidateType,
+      remoteType: remote.candidateType,
+      protocol: local.relayProtocol ?? local.protocol,
+    };
+  }
+
   send(bytes: Uint8Array): boolean {
     if (!this.isOpen || !this.channel) return false;
     this.channel.send(bytes as Uint8Array<ArrayBuffer>);
@@ -107,6 +156,7 @@ export class PeerLink {
     if (this.closed) return;
     this.closed = true;
     clearTimeout(this.disconnectTimer);
+    clearTimeout(this.connectTimer);
     this.channel?.close();
     this.pc.close();
   }
@@ -120,7 +170,10 @@ export class PeerLink {
   private attachChannel(channel: RTCDataChannel): void {
     this.channel = channel;
     channel.binaryType = 'arraybuffer';
-    channel.onopen = () => this.opts.onChannelOpen();
+    channel.onopen = () => {
+      clearTimeout(this.connectTimer);
+      this.opts.onChannelOpen();
+    };
     channel.onclose = () => {
       if (!this.closed) this.opts.onChannelClose();
     };

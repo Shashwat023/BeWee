@@ -77,7 +77,7 @@ function renderLanding(): void {
 const PEER_LABEL: Record<PeerStatus, string> = {
   waiting: 'Waiting for the other person',
   connecting: 'Connecting…',
-  connected: 'Connected (direct P2P)',
+  connected: 'Connected',
   reconnecting: 'Reconnecting…',
 };
 
@@ -135,7 +135,12 @@ function renderChat(room: string): void {
     const { signaling, peer, error } = session.view;
     signalPill.textContent = `Signaling: ${signaling}`;
     signalPill.dataset.state = signaling === 'open' ? 'ok' : 'warn';
-    peerPill.textContent = PEER_LABEL[peer];
+    const { route } = session.view;
+    peerPill.textContent =
+      peer === 'connected' && route
+        ? `${PEER_LABEL[peer]} (${route.localType === 'relay' || route.remoteType === 'relay' ? 'via TURN relay' : 'direct P2P'})`
+        : PEER_LABEL[peer];
+    peerPill.dataset.route = route ? `${route.localType}/${route.remoteType}/${route.protocol ?? '?'}` : '';
     peerPill.dataset.state = peer === 'connected' ? 'ok' : 'warn';
     errorBox.textContent = error ?? '';
 
