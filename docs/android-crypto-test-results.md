@@ -1,5 +1,9 @@
 # Android crypto test results: OpenMLS vs vodozemac
 
+> **Historical record.** On 2026-12-10 **OpenMLS was selected** as BeWee's crypto candidate and **vodozemac was dropped**. Its spike code was removed from `spikes/`. The vodozemac results below are kept as the record of the comparison. See [architecture-decisions.md](architecture-decisions.md) (OD-1).
+
+> The reproduce steps in §9 now build and test **OpenMLS only** (`mls-ffi`, 2 instrumented tests).
+
 **Date:** 2026-12-10
 **Goal:** gate 1 from [crypto-spike-results.md](crypto-spike-results.md): build both libraries for Android through UniFFI and run them on an emulator.
 **Code:** `spikes/mls-ffi`, `spikes/olm-ffi`, `spikes/uniffi-bindgen`, `spikes/android-app`, `spikes/build-android.ps1`

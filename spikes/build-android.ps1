@@ -1,4 +1,4 @@
-# Build the Rust crypto spikes for Android and generate UniFFI Kotlin bindings.
+# Build the OpenMLS crypto spike for Android and generate UniFFI Kotlin bindings.
 #
 # Prereqs: VS Build Tools (C++), JDK 17, Android SDK + NDK, Rust targets
 # aarch64-linux-android and x86_64-linux-android, cargo-ndk.
@@ -24,14 +24,14 @@ $jni = Join-Path $app 'jniLibs'
 
 # --- 1. Cross-compile the UniFFI wrappers for each Android ABI ---
 $targets = $Abis | ForEach-Object { '-t'; $_ }
-cargo ndk @targets --platform 26 -o $jni build --release -p mls-ffi -p olm-ffi
+cargo ndk @targets --platform 26 -o $jni build --release -p mls-ffi
 if ($LASTEXITCODE) { throw 'cargo ndk build failed' }
 
 # --- 2. Generate Kotlin bindings (library mode reads metadata from the .so) ---
 cargo build --release -p uniffi-bindgen
 if ($LASTEXITCODE) { throw 'uniffi-bindgen build failed' }
 $abi0 = $Abis[0]
-foreach ($lib in 'mls_ffi', 'olm_ffi') {
+foreach ($lib in @('mls_ffi')) {
     .\target\release\uniffi-bindgen.exe generate --library "$jni\$abi0\lib$lib.so" --language kotlin --out-dir "$app\java" --no-format
     if ($LASTEXITCODE) { throw "binding generation failed for $lib" }
 }

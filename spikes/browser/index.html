@@ -10,8 +10,6 @@
   </head>
   <body>
     <h1>Crypto spike in the browser (WASM)</h1>
-    <h2>vodozemac (Olm + Megolm)</h2>
-    <pre id="olm">running…</pre>
     <h2>OpenMLS</h2>
     <pre id="mls">running…</pre>
     <script type="module">
@@ -30,7 +28,6 @@
           el.textContent = 'ERROR: ' + (e && e.stack ? e.stack : e);
         }
       }
-      await run('olm', '../pkg/olm/olm_wasm.js');
       await run('mls', '../pkg/mls/mls_wasm.js');
       document.title = 'done';
     </script>

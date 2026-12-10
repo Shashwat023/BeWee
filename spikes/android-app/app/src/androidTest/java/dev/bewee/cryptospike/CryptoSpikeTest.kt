@@ -7,7 +7,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Runs the Rust crypto spikes on an Android device/emulator through the
+ * Runs the OpenMLS crypto spike on an Android device/emulator through the
  * UniFFI-generated Kotlin bindings. Output is logged under tag "BeWeeSpike".
  */
 @RunWith(AndroidJUnit4::class)
@@ -30,18 +30,6 @@ class CryptoSpikeTest {
     @Test
     fun openmlsScenario() {
         val out = timed("openmls scenario") { uniffi.mls_ffi.mlsScenario() }
-        assertTrue(out, out.startsWith("ALL PASS"))
-    }
-
-    @Test
-    fun vodozemacRoundtrip() {
-        val out = timed("vodozemac roundtrip") { uniffi.olm_ffi.olmRoundtrip() }
-        assertTrue(out, out.startsWith("PASS"))
-    }
-
-    @Test
-    fun vodozemacScenario() {
-        val out = timed("vodozemac scenario") { uniffi.olm_ffi.olmScenario() }
         assertTrue(out, out.startsWith("ALL PASS"))
     }
 }

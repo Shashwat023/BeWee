@@ -58,7 +58,21 @@ The encrypted mailbox moves from Phase 5 to Phase 3 or 4. Without it, real users
 
 ## Open decisions
 
-### OD-1: E2EE protocol and library (NOT locked)
+### OD-1: E2EE protocol and library: **OpenMLS selected candidate** (not finally locked)
+
+**Decision (2026-12-10):** **OpenMLS** is BeWee's selected crypto engine candidate. **vodozemac has been dropped**, and its spike code was removed from the repository. Reasons:
+- MLS enforces revocation and rekeying in the protocol. With vodozemac, a sender with a stale device list leaked to a revoked device; this reproduced on native, WASM and Android.
+- MLS supports groups natively.
+- OpenMLS passed the Android gate.
+
+**Gates still open before OpenMLS is finally locked:**
+- Tauri leg
+- the commit-ordering / delivery-service design
+- the OpenMLS audit and maturity check (0.9 vs 0.10)
+- a run on a real ARM phone
+
+The comparison history follows.
+
 **Candidates:**
 - **OpenMLS** (IETF MLS, RFC 9420)
   - Designed for two or more clients, with asynchronous membership changes.

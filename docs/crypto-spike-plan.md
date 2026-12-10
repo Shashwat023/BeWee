@@ -1,5 +1,7 @@
 # Crypto Spike Plan (decides OD-1)
 
+> **Historical record.** On 2026-12-10 **OpenMLS was selected** as BeWee's crypto candidate and **vodozemac was dropped**. Its spike code was removed from `spikes/`. This plan is kept as the record of the comparison. See [architecture-decisions.md](architecture-decisions.md) (OD-1).
+
 **Goal:** choose between OpenMLS and vodozemac using evidence from real builds, not feature lists.
 **Timebox:** about 1 to 2 weeks. All spike code is throwaway and lives in `spikes/`, not in `bewee-core`.
 

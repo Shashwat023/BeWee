@@ -1,5 +1,7 @@
 # Crypto spike results: OpenMLS vs vodozemac
 
+> **Historical record.** On 2026-12-10 **OpenMLS was selected** as BeWee's crypto candidate and **vodozemac was dropped**. Its spike code was removed from `spikes/`. The vodozemac results below are kept as the record of the comparison. See [architecture-decisions.md](architecture-decisions.md) (OD-1).
+
 **Date:** 2026-12-10
 **Plan:** [crypto-spike-plan.md](crypto-spike-plan.md)
 **Code:** [`spikes/`](../spikes) (throwaway, not part of the product)
