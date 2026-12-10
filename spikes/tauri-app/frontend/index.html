@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>BeWee crypto spike (Tauri)</title>
+    <style>
+      body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; }
+      pre { background: #f4f4f2; padding: 12px; border-radius: 8px; white-space: pre-wrap; }
+      button { font: inherit; padding: 6px 14px; }
+      .ok { color: #1a7f37; } .bad { color: #b3261e; }
+    </style>
+  </head>
+  <body>
+    <h1>OpenMLS through Tauri</h1>
+    <p>The buttons below call Rust commands over Tauri's IPC. The Rust side runs the same OpenMLS spike core used by WASM and Android.</p>
+    <button id="run">Run OpenMLS tests</button>
+    <pre id="out">Press the button.</pre>
+    <script src="app.js"></script>
+  </body>
+</html>

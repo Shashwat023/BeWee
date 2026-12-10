@@ -1,0 +1,20 @@
+{
+  "productName": "BeWee Crypto Spike",
+  "version": "0.1.0",
+  "identifier": "dev.bewee.cryptospike.tauri",
+  "build": {
+    "frontendDist": "./frontend"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      { "title": "BeWee crypto spike (Tauri)", "width": 900, "height": 700 }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}

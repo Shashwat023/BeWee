@@ -66,7 +66,7 @@ The encrypted mailbox moves from Phase 5 to Phase 3 or 4. Without it, real users
 - OpenMLS passed the Android gate.
 
 **Gates still open before OpenMLS is finally locked:**
-- Tauri leg
+- ~~Tauri leg~~ ✅ passed on Windows ([tauri-crypto-test-results.md](tauri-crypto-test-results.md))
 - the commit-ordering / delivery-service design
 - the OpenMLS audit and maturity check (0.9 vs 0.10)
 - a run on a real ARM phone

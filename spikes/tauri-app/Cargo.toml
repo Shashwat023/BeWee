@@ -1,0 +1,21 @@
+[package]
+name = "bewee-tauri-spike"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+# The same OpenMLS spike core used by the WASM and Android builds.
+mls-spike = { path = "../mls-spike" }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true
+
+# Own workspace: keeps Tauri's dependencies out of ../Cargo.lock (WASM/Android builds).
+[workspace]

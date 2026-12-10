@@ -3,8 +3,8 @@
  *
  * Every application frame passes through `seal` before it goes on the wire
  * and through `open` after it arrives. The real E2EE implementation
- * (OpenMLS or vodozemac, see docs/crypto-spike-plan.md) will implement this
- * interface; nothing else in the transport needs to change.
+ * (OpenMLS, the selected candidate, see docs/architecture-decisions.md, OD-1)
+ * will implement this interface; nothing else in the transport needs to change.
  */
 export interface FrameCipher {
   readonly name: string;
