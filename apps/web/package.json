@@ -1,5 +1,5 @@
 {
-  "name": "@shuru/web",
+  "name": "@bewee/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@shuru/protocol": "*"
+    "@bewee/protocol": "*"
   },
   "devDependencies": {
     "vite": "^8.4.2"

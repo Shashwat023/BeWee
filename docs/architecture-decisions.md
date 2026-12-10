@@ -1,4 +1,4 @@
-# Shuru: Architecture Decisions
+# BeWee: Architecture Decisions
 
 **Status:** Working draft, 2026-12-10
 **Companion to:** `private_p2p_project_initial_documentation.md`
@@ -11,7 +11,7 @@ A locked decision can still change later, but only through a new decision entry 
 ## Locked decisions
 
 ### AD-1: Shared Rust core as the target architecture
-- Protocol, crypto, session and sync logic live in one Rust library (`shuru-core`).
+- Protocol, crypto, session and sync logic live in one Rust library (`bewee-core`).
 - **Web** uses it through WASM. **Desktop** uses it through Tauri. **Android** uses it through UniFFI and Kotlin bindings.
 - **Caveat:** we have to prove each target in an actual build. A library listing a target is not proof that it works there. Tauri needs its own platform integration; dropping in the UniFFI bindings is not enough.
 

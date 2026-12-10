@@ -79,7 +79,7 @@ impl UserIdentity {
 }
 
 fn endorsement_payload(user: &str, device: &str, curve: &Curve25519PublicKey, ed: &Ed25519PublicKey) -> Vec<u8> {
-    let mut p = b"shuru-device-endorsement-v0".to_vec();
+    let mut p = b"bewee-device-endorsement-v0".to_vec();
     for part in [user.as_bytes(), device.as_bytes(), curve.as_bytes(), ed.as_bytes()] {
         p.extend_from_slice(part);
         p.push(0);
@@ -88,7 +88,7 @@ fn endorsement_payload(user: &str, device: &str, curve: &Curve25519PublicKey, ed
 }
 
 fn device_list_payload(user: &str, version: u64, devices: &[String]) -> Vec<u8> {
-    let mut p = format!("shuru-device-list-v0|{user}|{version}").into_bytes();
+    let mut p = format!("bewee-device-list-v0|{user}|{version}").into_bytes();
     for d in devices {
         p.push(b'|');
         p.extend_from_slice(d.as_bytes());

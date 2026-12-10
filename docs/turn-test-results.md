@@ -11,7 +11,7 @@
 `apps/web/.env.local` (gitignored):
 
 ```
-VITE_ICE_SERVERS=[{"urls":["turn:127.0.0.1:3478?transport=udp"],"username":"shuru","credential":"dev-only-password"}]
+VITE_ICE_SERVERS=[{"urls":["turn:127.0.0.1:3478?transport=udp"],"username":"bewee","credential":"dev-only-password"}]
 VITE_ICE_TRANSPORT_POLICY=relay
 ```
 
@@ -26,14 +26,14 @@ We used three independent checks:
 2. **Kill switch.** Stopping the coturn container mid-chat broke the connection immediately. With relay-only mode there is no other path, so this proves the traffic depended on TURN.
 3. **coturn logs** (with `verbose` temporarily on):
    ```
-   allocation new, realm=<shuru.local>, username=<shuru>, lifetime=600 (session ...01)
-   allocation new, realm=<shuru.local>, username=<shuru>, lifetime=600 (session ...01)
+   allocation new, realm=<bewee.local>, username=<bewee>, lifetime=600 (session ...01)
+   allocation new, realm=<bewee.local>, username=<bewee>, lifetime=600 (session ...01)
    peer 172.21.0.2 lifetime updated: 300            <- CreatePermission
    incoming packet CHANNEL_BIND processed, success
    ...
    peer usage: rp=60, rb=6291, sp=59, sb=6356       <- bytes relayed to/from the other peer
    peer usage: rp=59, rb=6136, sp=60, sb=6515
-   closed (2nd stage), user <shuru> ... remote 172.21.0.1:53383, reason: allocation timeout
+   closed (2nd stage), user <bewee> ... remote 172.21.0.1:53383, reason: allocation timeout
    ```
    Two allocations (one per tab), permissions and channel bindings were created, and about 6 KB were relayed in each direction.
 
@@ -67,7 +67,7 @@ We used three independent checks:
 
 ### 4.3 Open (not fixed, noted for later)
 - **Only UDP was tested.** TURN over TCP (`?transport=tcp`) and TURN over TLS on 443 (`turns:`) were not. TURN over TLS is what gets through strict corporate or college firewalls.
-- **Static credentials.** `user=shuru:dev-only-password` is shared by everyone and never expires. Production must use time-limited credentials (coturn `use-auth-secret`, with credentials issued by our backend per session).
+- **Static credentials.** `user=bewee:dev-only-password` is shared by everyone and never expires. Production must use time-limited credentials (coturn `use-auth-secret`, with credentials issued by our backend per session).
 - **No `denied-peer-ip` rules.** Without them, an attacker can use a TURN server to reach private or internal network ranges (SSRF-style). Production must deny RFC 1918, loopback and link-local peers (except the relay's own range if needed).
 - **Logging.** At the default level coturn still logs sessions on close, including the client IP and port and byte counts. A privacy-focused deployment must decide what to log and how long to keep it.
 - **One machine only.** Both "users" were on the same host, so a real cross-network NAT test (for example a mobile hotspot against home Wi-Fi) is still pending. It needs a TURN server with a public IP.
@@ -82,7 +82,7 @@ TURN is a **packet relay**. It forwards UDP or TCP payloads between a client and
 |---|---|---|
 | **Client's IP address and port** | `remote 172.21.0.1:53383` (the Docker gateway locally; in production, the user's **public IP**) | Packets come from it |
 | **The peer relay addresses it forwards to** | `peer 172.21.0.2` | It creates permissions and channels for them |
-| **TURN username and realm** | `username=<shuru>` | Allocation requires authentication. With per-session credentials this can be made pseudonymous |
+| **TURN username and realm** | `username=<bewee>` | Allocation requires authentication. With per-session credentials this can be made pseudonymous |
 | **Which two allocations talk to each other** | two sessions relaying to each other | It does the forwarding, so it can link "who talks to whom" (at IP level) |
 | **Timing, duration and volume** | `rp=60, rb=6291, sp=59, sb=6356` | Packet and byte counters per session |
 | **Connection lifecycle** | allocation created, refreshed, timed out | Reveals when users are online and chatting |

@@ -1,5 +1,5 @@
 /**
- * Shuru signaling server (walking skeleton).
+ * BeWee signaling server (walking skeleton).
  *
  * Responsibilities:
  *  - Pair two clients that know the same random rendezvous ID ("room").
@@ -17,7 +17,7 @@ import {
   ROOM_CAPACITY,
   parseClientMessage,
   type ServerMessage,
-} from '@shuru/protocol';
+} from '@bewee/protocol';
 
 const HOST = process.env.HOST ?? '127.0.0.1';
 const PORT = Number(process.env.PORT ?? 8787);

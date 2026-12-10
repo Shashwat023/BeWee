@@ -1,5 +1,5 @@
 {
-  "name": "@shuru/signaling",
+  "name": "@bewee/signaling",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@shuru/protocol": "*",
+    "@bewee/protocol": "*",
     "ws": "^8.23.2"
   },
   "devDependencies": {

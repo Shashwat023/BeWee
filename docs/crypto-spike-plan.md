@@ -1,7 +1,7 @@
 # Crypto Spike Plan (decides OD-1)
 
 **Goal:** choose between OpenMLS and vodozemac using evidence from real builds, not feature lists.
-**Timebox:** about 1 to 2 weeks. All spike code is throwaway and lives in `spikes/`, not in `shuru-core`.
+**Timebox:** about 1 to 2 weeks. All spike code is throwaway and lives in `spikes/`, not in `bewee-core`.
 
 ---
 

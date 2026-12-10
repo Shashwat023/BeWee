@@ -1,5 +1,5 @@
 {
-  "name": "shuru",
+  "name": "bewee",
   "private": true,
   "description": "Privacy-focused, local-first P2P messenger (walking skeleton).",
   "workspaces": [
@@ -7,8 +7,8 @@
     "apps/*"
   ],
   "scripts": {
-    "dev:signaling": "npm run dev -w @shuru/signaling",
-    "dev:web": "npm run dev -w @shuru/web",
+    "dev:signaling": "npm run dev -w @bewee/signaling",
+    "dev:web": "npm run dev -w @bewee/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "build": "npm run build --workspaces --if-present"
   },

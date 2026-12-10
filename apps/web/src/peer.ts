@@ -1,4 +1,4 @@
-import { parseSignalData, type SignalData } from '@shuru/protocol';
+import { parseSignalData, type SignalData } from '@bewee/protocol';
 
 type PeerLinkOptions = {
   iceServers: RTCIceServer[];

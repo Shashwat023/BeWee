@@ -1,4 +1,4 @@
-import { ROOM_ID_PATTERN } from '@shuru/protocol';
+import { ROOM_ID_PATTERN } from '@bewee/protocol';
 import { ChatSession, type ChatMessage, type PeerStatus } from './chat.ts';
 import { insecurePassthroughCipher } from './cipher.ts';
 import { randomId } from './ids.ts';
@@ -58,7 +58,7 @@ function renderLanding(): void {
 
   app.replaceChildren(
     el('main', { className: 'landing' }, [
-      el('h1', { textContent: 'Shuru' }),
+      el('h1', { textContent: 'BeWee' }),
       el('p', {
         className: 'muted',
         textContent: 'Private, peer-to-peer messaging. Walking-skeleton prototype.',
@@ -164,7 +164,7 @@ function renderChat(room: string): void {
     el('main', { className: 'chat' }, [
       el('header', {}, [
         el('div', { className: 'title' }, [
-          el('h1', { textContent: 'Shuru' }),
+          el('h1', { textContent: 'BeWee' }),
           el('code', { className: 'room', textContent: room.slice(0, 8) + '…', title: room }),
         ]),
         el('div', { className: 'actions' }, [copyBtn, leaveBtn]),

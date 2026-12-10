@@ -1,8 +1,8 @@
-# Shuru
+# BeWee
 
 **Private, local-first, peer-to-peer messaging.**
 
-Shuru lets two people talk directly from one device to the other, for example one person in Uttar Pradesh and another in Kerala. No cloud chat server ever holds a readable copy of the conversation.
+BeWee lets two people talk directly from one device to the other, for example one person in Uttar Pradesh and another in Kerala. No cloud chat server ever holds a readable copy of the conversation.
 
 > **Status:** early prototype (walking skeleton). There is **no end-to-end encryption yet**. Do not use it for anything sensitive.
 
@@ -12,7 +12,7 @@ Shuru lets two people talk directly from one device to the other, for example on
 
 Most chat apps route every message through a company's servers and keep the history in a central database. Even when the content is encrypted, those servers still sit in the middle of every conversation.
 
-Shuru works the other way round:
+BeWee works the other way round:
 
 - **Messages go device to device.** When both people are online, their apps open a direct peer-to-peer (WebRTC) connection, and messages travel over it.
 - **End-to-end encrypted.** Messages are encrypted on the sender's device and decrypted only on the recipient's devices. This is planned; see the roadmap.
@@ -26,7 +26,7 @@ Shuru works the other way round:
 
 ### Honest security claims
 
-No system is "unhackable" or "zero trace". Shuru aims to *minimise* what anyone in the middle can learn, and it is explicit about what it does not protect against. That includes a compromised unlocked device, a recipient who screenshots messages, and global traffic analysis. See [docs/architecture-decisions.md](docs/architecture-decisions.md) for the threat model.
+No system is "unhackable" or "zero trace". BeWee aims to *minimise* what anyone in the middle can learn, and it is explicit about what it does not protect against. That includes a compromised unlocked device, a recipient who screenshots messages, and global traffic analysis. See [docs/architecture-decisions.md](docs/architecture-decisions.md) for the threat model.
 
 ---
 

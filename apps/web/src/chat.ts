@@ -1,4 +1,4 @@
-import type { ServerMessage } from '@shuru/protocol';
+import type { ServerMessage } from '@bewee/protocol';
 import type { FrameCipher } from './cipher.ts';
 import { config } from './config.ts';
 import { decodeFrame, encodeFrame, MAX_TEXT_LENGTH, type Frame } from './frames.ts';

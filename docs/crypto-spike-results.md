@@ -97,7 +97,7 @@ What the glue does:
 
 ## Stage 3: scorecard
 
-Weights from the plan. Scores are 1–5 (5 = best for Shuru).
+Weights from the plan. Scores are 1–5 (5 = best for BeWee).
 
 | Criterion | Weight | OpenMLS | vodozemac | Notes |
 |---|---|---|---|---|
@@ -122,7 +122,7 @@ Weights from the plan. Scores are 1–5 (5 = best for Shuru).
 3. **Ordering design:** accept that the encrypted mailbox / DS (AD-5) is also the **commit sequencer** for each conversation. App messages can still flow P2P over WebRTC within an epoch. Write this down as a new architecture decision.
 4. **Audit and maturity check:** find out the current audit status of OpenMLS. Decide whether to target 0.9 or wait for 0.10 final.
 
-Why not vodozemac, despite the audit: the leak in 5c is a *design-level* property. Every Shuru client, on every platform, would have to get rotation exactly right forever. With MLS that guarantee lives in the protocol. If OpenMLS fails gate 1 or 4, vodozemac is a solid fallback, but it would need a hardened rotation layer and tests for it.
+Why not vodozemac, despite the audit: the leak in 5c is a *design-level* property. Every BeWee client, on every platform, would have to get rotation exactly right forever. With MLS that guarantee lives in the protocol. If OpenMLS fails gate 1 or 4, vodozemac is a solid fallback, but it would need a hardened rotation layer and tests for it.
 
 ## Not covered by this spike
 - Persistence: OpenMLS storage provider, vodozemac pickles, encrypted at rest.

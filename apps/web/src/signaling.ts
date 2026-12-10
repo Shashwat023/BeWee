@@ -1,4 +1,4 @@
-import { parseServerMessage, type ServerMessage, type SignalData } from '@shuru/protocol';
+import { parseServerMessage, type ServerMessage, type SignalData } from '@bewee/protocol';
 
 export type SignalingStatus = 'connecting' | 'open' | 'closed';
 

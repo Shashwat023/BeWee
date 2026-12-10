@@ -75,7 +75,7 @@ impl UserIdentity {
 }
 
 fn endorsement_payload(user: &str, device_identity: &[u8], device_sig_key: &[u8]) -> Vec<u8> {
-    let mut p = b"shuru-device-endorsement-v0".to_vec();
+    let mut p = b"bewee-device-endorsement-v0".to_vec();
     p.extend_from_slice(user.as_bytes());
     p.push(0);
     p.extend_from_slice(device_identity);
