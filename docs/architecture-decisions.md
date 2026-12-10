@@ -67,8 +67,8 @@ The encrypted mailbox moves from Phase 5 to Phase 3 or 4. Without it, real users
 
 **Gates still open before OpenMLS is finally locked:**
 - ~~Tauri leg~~ ✅ passed on Windows ([tauri-crypto-test-results.md](tauri-crypto-test-results.md))
-- the commit-ordering / delivery-service design
-- the OpenMLS audit and maturity check (0.9 vs 0.10)
+- the commit-ordering / delivery-service design: **proposal written**, awaiting decisions ([message-ordering-architecture-proposal.md](message-ordering-architecture-proposal.md))
+- ~~the OpenMLS audit and maturity check (0.9 vs 0.10)~~ ✅ done: stay on **0.9.2** for now (0.10.0 is only a release candidate) and migrate to 0.10.0 when it is final; see [openmls-security-and-version-review.md](openmls-security-and-version-review.md)
 - ~~a run on a real ARM phone~~ ✅ passed on a Nothing A015, Android 16 ([android-crypto-test-results.md](android-crypto-test-results.md), §5b)
 
 The comparison history follows.

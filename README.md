@@ -38,7 +38,7 @@ No system is "unhackable" or "zero trace". BeWee aims to *minimise* what anyone 
 | Web client: two peers chatting over a WebRTC DataChannel | ✅ skeleton |
 | Auto-reconnect, queued messages, delivery acks | ✅ skeleton (in-memory) |
 | TURN relay fallback (local coturn, relay-only mode) | ✅ tested over UDP, see [TURN test results](docs/turn-test-results.md) |
-| End-to-end encryption | 🔬 **OpenMLS selected** (vodozemac dropped after the [spike](docs/crypto-spike-results.md)). Native, WASM, [Android emulator](docs/android-crypto-test-results.md) and [Tauri](docs/tauri-crypto-test-results.md) pass; real ARM phone passed too; ordering design and audit check pending |
+| End-to-end encryption | 🔬 **OpenMLS selected** (vodozemac dropped after the [spike](docs/crypto-spike-results.md)). Native, WASM, [Android emulator](docs/android-crypto-test-results.md) and [Tauri](docs/tauri-crypto-test-results.md) pass; real ARM phone passed too. [Security and version review](docs/openmls-security-and-version-review.md) done (stay on 0.9.2 for now); [ordering design](docs/message-ordering-architecture-proposal.md) proposed, awaiting decisions |
 | Device identity, QR pairing, trusted devices | ⏳ Phase 1 |
 | Encrypted local history and multi-device sync | ⏳ |
 | Encrypted offline mailbox | ⏳ |
