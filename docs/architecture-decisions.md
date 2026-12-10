@@ -78,6 +78,8 @@ The encrypted mailbox moves from Phase 5 to Phase 3 or 4. Without it, real users
 
 **Status (2026-12-10):** Stage 2 and the native + WASM legs of Stage 1 are done. Both libraries passed. The recommendation leans towards **OpenMLS**, because revocation and rekeying are enforced by the protocol, while vodozemac leaked to a revoked device when a sender's device list was stale. It is still conditional on the Android and Tauri legs, an ordering (DS) design, and an audit check. See [crypto-spike-results.md](crypto-spike-results.md).
 
+**Update (2026-12-10): the Android leg passed.** OpenMLS and vodozemac both built for arm64 + x86_64 and passed the full scenario through Kotlin on an Android 15 emulator ([android-crypto-test-results.md](android-crypto-test-results.md)). Still open: the Tauri leg, the ordering design, and the audit check.
+
 ### Other open items (from the initial doc)
 - Account recovery when every trusted device is lost.
 - The exact QR pairing protocol and its verification UX.

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["mls-spike", "olm-spike", "mls-wasm", "olm-wasm"]
+members = ["mls-spike", "olm-spike", "mls-wasm", "olm-wasm", "mls-ffi", "olm-ffi", "uniffi-bindgen"]
 
 [profile.release]
 opt-level = "z"

@@ -117,7 +117,7 @@ Weights from the plan. Scores are 1–5 (5 = best for BeWee).
 
 **Lean towards OpenMLS**, provided it passes the remaining gates:
 
-1. **Android leg (must pass):** build `openmls` through UniFFI for `aarch64-linux-android` and run the round-trip on an emulator. Same for vodozemac, so the comparison stays fair.
+1. ✅ **Android leg (must pass): PASSED on 2026-12-10.** Both libraries were built for arm64 + x86_64 and the full scenario ran through Kotlin/UniFFI on an Android 15 emulator. See [android-crypto-test-results.md](android-crypto-test-results.md). Original gate: build `openmls` through UniFFI for `aarch64-linux-android` and run the round-trip on an emulator. Same for vodozemac, so the comparison stays fair.
 2. **Tauri leg:** the native build already works on Windows. Confirm it inside a Tauri command.
 3. **Ordering design:** accept that the encrypted mailbox / DS (AD-5) is also the **commit sequencer** for each conversation. App messages can still flow P2P over WebRTC within an epoch. Write this down as a new architecture decision.
 4. **Audit and maturity check:** find out the current audit status of OpenMLS. Decide whether to target 0.9 or wait for 0.10 final.

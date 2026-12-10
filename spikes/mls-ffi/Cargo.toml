@@ -1,0 +1,14 @@
+[package]
+name = "mls-ffi"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+# cdylib = the .so file loaded on Android; staticlib not needed.
+crate-type = ["cdylib", "lib"]
+name = "mls_ffi"
+
+[dependencies]
+mls-spike = { path = "../mls-spike" }
+uniffi = "0.33"
