@@ -69,7 +69,7 @@ The encrypted mailbox moves from Phase 5 to Phase 3 or 4. Without it, real users
 - ~~Tauri leg~~ ✅ passed on Windows ([tauri-crypto-test-results.md](tauri-crypto-test-results.md))
 - the commit-ordering / delivery-service design
 - the OpenMLS audit and maturity check (0.9 vs 0.10)
-- a run on a real ARM phone
+- ~~a run on a real ARM phone~~ ✅ passed on a Nothing A015, Android 16 ([android-crypto-test-results.md](android-crypto-test-results.md), §5b)
 
 The comparison history follows.
 

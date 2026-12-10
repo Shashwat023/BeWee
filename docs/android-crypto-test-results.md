@@ -8,7 +8,7 @@
 **Goal:** gate 1 from [crypto-spike-results.md](crypto-spike-results.md): build both libraries for Android through UniFFI and run them on an emulator.
 **Code:** `spikes/mls-ffi`, `spikes/olm-ffi`, `spikes/uniffi-bindgen`, `spikes/android-app`, `spikes/build-android.ps1`
 
-> **Result:** both libraries **build for Android (arm64 + x86_64) without any code changes or workarounds**, and **pass the round-trip and the full multi-device scenario** through Kotlin on an Android 15 emulator. **OpenMLS passes the Android compatibility gate** (see §6 for what is still untested).
+> **Result:** both libraries **build for Android (arm64 + x86_64) without any code changes or workarounds**, and **pass the round-trip and the full multi-device scenario** through Kotlin on an Android 15 emulator. **OpenMLS passes the Android compatibility gate**, on the emulator **and on a real ARM64 phone** (§5b; see §6 for what is still untested).
 
 ---
 
@@ -92,9 +92,42 @@ The scenario steps and results are **identical** to native Windows and WASM (see
 
 Timings are from a single run on an emulator and are only indicative.
 
+## 5b. Real ARM phone
+
+**Device:** Nothing A015 (`Tetris`), MediaTek MT6878, **Android 16 (API 36)**, ABI `arm64-v8a` only, process arch `aarch64`, not an emulator (`ro.kernel.qemu` empty, on-screen "Emulator: false"). Memory page size on this phone is **4 KB**.
+
+**Verification that the right code ran:** the APK installed on the phone was pulled back over adb and its SHA-256 (`C270EE20…CCF058`) matches the APK built here byte for byte.
+
+Two independent runs, both on the phone's CPU:
+
+| Run | How | OpenMLS round-trip | OpenMLS scenario |
+|---|---|---|---|
+| 1. On-screen test | Tapped "Run OpenMLS tests" in the app (screenshot provided by the project owner) | ✅ PASS, 44.6 ms | ✅ ALL PASS 11/11, 28.4 ms |
+| 2. JUnit via adb | `gradle connectedDebugAndroidTest` with the phone as the only device; the phone screen was locked, which instrumented tests don't need | ✅ PASS, 33.0 ms | ✅ ALL PASS 11/11, 37.8 ms |
+
+JUnit summary on the phone: `tests=2 failures=0 errors=0`. Timings are single runs (the first call also includes loading the library), so they are only indicative. For comparison, the x86_64 emulator took ~200–250 ms for the scenario.
+
+**Requirement-by-requirement on the real phone**
+
+| What you asked to verify | Scenario step | Result |
+|---|---|---|
+| Encryption / decryption | round-trip; step 2 (every device decrypts every other device) | ✅ |
+| Multi-device messaging | steps 1, 2: enrol a second device, 3 devices exchange messages | ✅ (see caveat) |
+| Offline message catch-up | step 3: device offline for 10 messages, then catches up | ✅ 10 of 10 decrypted |
+| Device revocation | steps 5a, 5b: revoked device can't read new messages, even if it skips the removal commit | ✅ |
+| Also | 1b unendorsed device rejected; 4 out-of-order; 6 new device can't read history; 7/7b concurrent commits | ✅ |
+
+> **Caveat on "multi-device":** in this spike, the 3 devices (A1, A2, B1, plus B2 later) are **objects inside one app on one phone**, talking through an in-process mock server. This proves OpenMLS's logic runs correctly on real ARM hardware. It does **not** prove phone ↔ PC messaging over a real network. That needs the transport and mailbox work, which is Phase 2/3 and has not been started.
+
+**Notes**
+- Running Gradle's `connectedDebugAndroidTest` **uninstalls the app** from the phone when it finishes. The app was reinstalled from the same APK afterwards.
+- The phone uses 4 KB pages, so the **16 KB page path was not exercised on-device**. The libraries are 16 KB-aligned (checked with `llvm-readelf`, §3), and Android 15+ devices with 16 KB pages remain untested.
+- The debug APK carries `arm64-v8a` and `x86_64` libraries only. **32-bit ARM phones (`armeabi-v7a`) would fail to load the library.** Modern phones are 64-bit; adding `armv7-linux-androideabi` is a small change if needed.
+
 ## 6. What remains untested
 
-- **Real ARM hardware:** the arm64 library is built and 16 KB-aligned, but it was **not executed**: there was no physical phone, and the emulator runs x86_64.
+- ~~Real ARM hardware~~: ✅ done on a Nothing A015 (§5b). Still untested: other phones/brands, other Android versions, **devices with 16 KB pages**, and 32-bit ARM.
+- **Real multi-device over a network:** the scenario runs all devices inside one app (see §5b caveat).
 - **Older Android versions:** only Android 15 was run (`minSdk` is 26 / Android 8).
 - **Release builds:** R8/ProGuard shrinking needs keep-rules for JNA and the UniFFI classes, and stripped `.so` files. Not tried.
 - **Persistence:** OpenMLS storage provider on disk, keys protected with the Android Keystore. Not part of this spike.
@@ -121,7 +154,7 @@ Timings are from a single run on an emulator and are only indicative.
 | Speed | Fast enough for chat (scenario ~0.2 s) | Fast |
 | Revocation guaranteed by the protocol | ✅ | ❌ depends on every sender rotating |
 
-**Gate 1 (Android): OpenMLS PASSES.** It builds for phone and emulator ABIs, is 16 KB-aligned, is callable from Kotlin, and the round-trip plus the full scenario pass on the emulator. The caveat is that ARM execution on real hardware is still to be confirmed.
+**Gate 1 (Android): OpenMLS PASSES.** It builds for phone and emulator ABIs, is 16 KB-aligned, is callable from Kotlin, and the round-trip plus the full scenario pass on the emulator. It also passes on a real ARM64 phone (Nothing A015, Android 16). Remaining caveats: only one phone model was tried, and the multi-device scenario runs in-process rather than across real devices.
 
 ## 9. How to reproduce
 
