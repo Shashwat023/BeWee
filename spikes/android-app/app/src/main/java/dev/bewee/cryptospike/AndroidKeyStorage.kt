@@ -34,15 +34,18 @@ internal enum class StorageStage(val code: String) {
     STORE_KEY("STORE_KEY"),
     STORE_CIPHER_INIT("STORE_CIPHER_INIT"),
     STORE_AUTH("STORE_AUTH"),
+    STORE_AAD("STORE_AAD"),
     STORE_ENCRYPT("STORE_ENCRYPT"),
     STORE_RECORD_WRITE("STORE_RECORD_WRITE"),
     LOAD_RECORD_READ("LOAD_RECORD_READ"),
     LOAD_RECORD_FORMAT("LOAD_RECORD_FORMAT"),
     LOAD_CIPHER_INIT("LOAD_CIPHER_INIT"),
     LOAD_AUTH("LOAD_AUTH"),
+    LOAD_AAD("LOAD_AAD"),
     LOAD_DECRYPT("LOAD_DECRYPT"),
     DELETE_CIPHER_INIT("DELETE_CIPHER_INIT"),
     DELETE_AUTH("DELETE_AUTH"),
+    DELETE_AAD("DELETE_AAD"),
     DELETE_RECORD("DELETE_RECORD"),
 }
 
@@ -107,6 +110,7 @@ internal object AndroidStorageDiagnostics {
     )
 
     fun failureCode(stage: StorageStage, error: Throwable): String {
+        if (error is CipherInstanceMismatchException) return "AUTHENTICATED_CIPHER_INSTANCE_MISMATCH"
         if (findAndroidKeyStoreException(error) != null) return "KEYSTORE_OPERATION_FAILED"
         return when (error) {
             is MissingAuthenticatedCipherException -> "MISSING_AUTHENTICATED_CIPHER"
@@ -296,6 +300,24 @@ internal object AndroidStorageDiagnostics {
 
 internal class MissingAuthenticatedCipherException : GeneralSecurityException()
 internal class AuthenticationAbortedException : SecurityException()
+internal class CipherInstanceMismatchException : GeneralSecurityException()
+
+/** Ensures AAD reaches an auth-per-use cipher only after its prompt succeeds. */
+internal object AuthenticatedCipherLifecycle {
+    fun <C : Any> authenticateThenSetAad(
+        initializedCipher: C,
+        aad: ByteArray,
+        authenticate: (C) -> C,
+        updateAad: (C, ByteArray) -> Unit,
+        onAuthenticated: () -> Unit = {},
+    ): C {
+        val returnedCipher = authenticate(initializedCipher)
+        if (returnedCipher !== initializedCipher) throw CipherInstanceMismatchException()
+        onAuthenticated()
+        updateAad(returnedCipher, aad)
+        return returnedCipher
+    }
+}
 
 /**
  * Android implementation of the UniFFI callback used by bewee-core's
@@ -325,9 +347,14 @@ class AndroidKeyStorage(
                 val cipher = Cipher.getInstance(TRANSFORMATION).apply {
                     init(Cipher.ENCRYPT_MODE, key)
                 }
-                cipher.updateAAD(AndroidRecordEnvelope.aad(slot))
                 stage = StorageStage.STORE_AUTH
-                val authenticatedCipher = authenticate(slot, cipher)
+                val authenticatedCipher = AuthenticatedCipherLifecycle.authenticateThenSetAad(
+                    initializedCipher = cipher,
+                    aad = AndroidRecordEnvelope.aad(slot),
+                    authenticate = { authenticate(slot, it) },
+                    updateAad = { authorizedCipher, aad -> authorizedCipher.updateAAD(aad) },
+                    onAuthenticated = { stage = StorageStage.STORE_AAD },
+                )
                 ensureActivityActive()
                 val iv = authenticatedCipher.iv ?: rejected()
                 if (iv.size != AndroidRecordEnvelope.IV_BYTES) rejected()
@@ -372,10 +399,15 @@ class AndroidKeyStorage(
                         stage = StorageStage.LOAD_CIPHER_INIT
                         val cipher = Cipher.getInstance(TRANSFORMATION).apply {
                             init(Cipher.DECRYPT_MODE, existingKey(alias), GCMParameterSpec(TAG_BITS, iv))
-                            updateAAD(AndroidRecordEnvelope.aad(slot))
                         }
                         stage = StorageStage.LOAD_AUTH
-                        val authenticatedCipher = authenticate(slot, cipher)
+                        val authenticatedCipher = AuthenticatedCipherLifecycle.authenticateThenSetAad(
+                            initializedCipher = cipher,
+                            aad = AndroidRecordEnvelope.aad(slot),
+                            authenticate = { authenticate(slot, it) },
+                            updateAad = { authorizedCipher, aad -> authorizedCipher.updateAAD(aad) },
+                            onAuthenticated = { stage = StorageStage.LOAD_AAD },
+                        )
                         stage = StorageStage.LOAD_DECRYPT
                         val plaintext = authenticatedCipher.doFinal(encrypted)
                         try {
@@ -411,10 +443,15 @@ class AndroidKeyStorage(
                 // throwaway authenticated GCM operation first, then delete.
                 val cipher = Cipher.getInstance(TRANSFORMATION).apply {
                     init(Cipher.ENCRYPT_MODE, existingKey(alias))
-                    updateAAD(AndroidRecordEnvelope.aad(slot))
                 }
                 stage = StorageStage.DELETE_AUTH
-                val authenticatedCipher = authenticate(slot, cipher)
+                val authenticatedCipher = AuthenticatedCipherLifecycle.authenticateThenSetAad(
+                    initializedCipher = cipher,
+                    aad = AndroidRecordEnvelope.aad(slot),
+                    authenticate = { authenticate(slot, it) },
+                    updateAad = { authorizedCipher, aad -> authorizedCipher.updateAAD(aad) },
+                    onAuthenticated = { stage = StorageStage.DELETE_AAD },
+                )
                 val dummy = byteArrayOf(0)
                 val discarded = try {
                     authenticatedCipher.doFinal(dummy)

@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -229,5 +230,110 @@ class KeyStoragePanelTest {
 
         assertEquals(8, details.causeTypes.size)
         assertTrue(details.causeChainTruncated)
+    }
+
+    @Test
+    fun authenticatedCipherLifecycleOrdersPromptBeforeAadAndDoFinal() {
+        val cipher = FakeAuthGatedCipher()
+        val aad = byteArrayOf(7, 8, 9)
+
+        val returnedCipher = AuthenticatedCipherLifecycle.authenticateThenSetAad(
+            initializedCipher = cipher,
+            aad = aad,
+            authenticate = { supplied ->
+                assertSame("CryptoObject must wrap the initialized cipher", cipher, supplied)
+                supplied.promptAndReturnAuthenticatedCipher()
+            },
+            updateAad = { supplied, suppliedAad ->
+                assertSame("AAD must be applied to the returned cipher", cipher, supplied)
+                supplied.updateAad(suppliedAad)
+            },
+            onAuthenticated = { cipher.events += "returnedCipher" },
+        )
+        assertSame("the authenticated cipher instance must be preserved", cipher, returnedCipher)
+        returnedCipher.doFinal()
+
+        assertEquals(
+            listOf("cipherInit", "promptSuccess", "returnedCipher", "updateAAD", "doFinal"),
+            cipher.events,
+        )
+    }
+
+    @Test
+    fun preAuthenticationAadReproducesCachedKeystoreFailureButCorrectOrderSucceeds() {
+        val oldOrder = FakeAuthGatedCipher()
+        oldOrder.updateAad(byteArrayOf(1))
+        oldOrder.promptAndReturnAuthenticatedCipher()
+        try {
+            oldOrder.doFinal()
+            fail("pre-auth AAD must reproduce the cached authentication failure")
+        } catch (error: javax.crypto.IllegalBlockSizeException) {
+            assertTrue(error.cause is FakeAuthenticationRequiredException)
+        }
+        assertEquals(
+            listOf("cipherInit", "updateAAD", "promptSuccess", "doFinal"),
+            oldOrder.events,
+        )
+
+        val correctedOrder = FakeAuthGatedCipher()
+        val returnedCipher = AuthenticatedCipherLifecycle.authenticateThenSetAad(
+            initializedCipher = correctedOrder,
+            aad = byteArrayOf(1),
+            authenticate = { it.promptAndReturnAuthenticatedCipher() },
+            updateAad = { cipher, aad -> cipher.updateAad(aad) },
+        )
+        assertSame(correctedOrder, returnedCipher)
+        returnedCipher.doFinal()
+        assertEquals(
+            listOf("cipherInit", "promptSuccess", "updateAAD", "doFinal"),
+            correctedOrder.events,
+        )
+    }
+
+    @Test
+    fun replacementCipherFailsClosedBeforeApplyingAad() {
+        val initializedCipher = FakeAuthGatedCipher()
+        val replacementCipher = FakeAuthGatedCipher()
+        try {
+            AuthenticatedCipherLifecycle.authenticateThenSetAad(
+                initializedCipher = initializedCipher,
+                aad = byteArrayOf(1),
+                authenticate = { replacementCipher.promptAndReturnAuthenticatedCipher() },
+                updateAad = { cipher, aad -> cipher.updateAad(aad) },
+            )
+            fail("replaced cipher must be rejected")
+        } catch (_: CipherInstanceMismatchException) {
+            // Fail closed before the replacement operation receives AAD.
+        }
+        assertEquals(listOf("cipherInit"), initializedCipher.events)
+        assertEquals(listOf("cipherInit", "promptSuccess"), replacementCipher.events)
+    }
+
+    private class FakeAuthenticationRequiredException : Exception()
+
+    /** Models Keystore's cached auth error: updateAAD can fail before the prompt, then doFinal reports it. */
+    private class FakeAuthGatedCipher {
+        val events = mutableListOf("cipherInit")
+        private var authenticated = false
+        private var cachedFailure: Throwable? = null
+
+        fun promptAndReturnAuthenticatedCipher(): FakeAuthGatedCipher {
+            events += "promptSuccess"
+            authenticated = true
+            return this
+        }
+
+        fun updateAad(@Suppress("UNUSED_PARAMETER") aad: ByteArray) {
+            events += "updateAAD"
+            if (!authenticated) cachedFailure = FakeAuthenticationRequiredException()
+        }
+
+        fun doFinal() {
+            events += "doFinal"
+            cachedFailure?.let { cause ->
+                throw javax.crypto.IllegalBlockSizeException().also { it.initCause(cause) }
+            }
+            check(authenticated) { "cipher must be authorized before finalization" }
+        }
     }
 }
