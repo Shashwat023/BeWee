@@ -54,6 +54,19 @@ The encrypted mailbox moves from Phase 5 to Phase 3 or 4. Without it, real users
 - A malicious recipient (screenshots, copying).
 - Global passive adversaries doing metadata or traffic analysis.
 
+### AD-7: User identity, trusted devices, and recovery
+**Status: identity core plus Windows and Android local key storage implemented; Android device validation and remaining Phase 1 work are pending.** The detailed design, platform limits, and implementation details are in [phase1-identity-design.md](phase1-identity-design.md).
+
+- A user identity is a locally generated cryptographic root signing key pair. Its public key, represented by a fingerprint, is the identity anchor; there is no central username, phone, or email directory.
+- Each installation has a distinct device identifier and device signing key. The device key is separate from the user root key. The root key signs a versioned certificate binding the device public key and identifier to the user identity.
+- The encrypted root signing key is available on every trusted device, protected by platform secure storage where available. Sensitive operations, especially device approval, revocation, and identity rotation, require local re-authentication where the platform supports it. A compromise of any trusted device may compromise the account root and therefore the whole account.
+- Adding a device requires explicit approval on an existing trusted device through a QR-assisted pairing flow with fingerprint verification. Scanning a QR code, knowing a signaling room ID, or receiving a server response is never sufficient proof of identity or approval.
+- A trusted device can revoke another device. Revocation must be reflected in each affected MLS conversation by an ordered Remove Commit. Once that commit is applied, honest members send future messages only in the new epoch; the revoked device cannot decrypt those future MLS messages. Previously received or stored data cannot be recalled. The ordering and delivery mechanism remains a prerequisite and is not implemented by this decision.
+- Recovery uses a randomly generated recovery phrase/secret stored offline by the user to restore the same root identity on a replacement device. No email- or phone-based recovery is included. Losing every trusted device and the recovery secret means permanent identity loss.
+- If the root key is suspected compromised, the account must be treated as compromised. The owner creates a new identity, tells contacts through a separately verified channel, and each contact explicitly accepts the new public key/fingerprint. A signature from the compromised key alone is not sufficient proof of the replacement identity. Contacts stop trusting the old identity and establish fresh MLS membership under the new identity; old identity and prior data are not silently migrated.
+
+This decision selects the identity model and recovery policy. Windows key storage uses current-user DPAPI. Android storage uses separate per-slot AES-GCM wrapping keys in Android Keystore and ciphertext files under `noBackupFilesDir`, with a per-use biometric/device-credential prompt (device credential is supported for the crypto-object flow on API 30+). The adapter fails closed rather than recreating missing or invalidated keys. Hardware security level is reported from the platform and must be verified on the target device before making any hardware-backed claim. Web Crypto storage remains unimplemented; the QR handshake transcript, recovery phrase encoding/envelope format, and ordered service required for reliable MLS removal are also open. OpenMLS remains pinned at 0.9.2.
+
 ---
 
 ## Open decisions
@@ -95,7 +108,9 @@ The comparison history follows.
 **Update (2026-12-10): the Android leg passed.** OpenMLS and vodozemac both built for arm64 + x86_64 and passed the full scenario through Kotlin on an Android 15 emulator ([android-crypto-test-results.md](android-crypto-test-results.md)). Still open: the Tauri leg, the ordering design, and the audit check.
 
 ### Other open items (from the initial doc)
-- Account recovery when every trusted device is lost.
 - The exact QR pairing protocol and its verification UX.
+- The exact recovery phrase encoding and encrypted recovery backup format.
+- Physical Nothing Android 16 validation of Android Keystore per-use authorization, restart persistence, and reported security level; Web Crypto storage adapter remains unimplemented.
+- The ordered delivery/commit service needed to reliably apply device removal across MLS conversations (see [message-ordering-architecture-proposal.md](message-ordering-architecture-proposal.md)).
 - The active-device viewing lock policy. Proposed: defer it to Phase 4 as a UX deterrent, not a security guarantee.
 - Sync protocol details: message IDs, ordering, acknowledgements, conflict handling.

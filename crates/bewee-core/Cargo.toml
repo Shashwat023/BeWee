@@ -1,0 +1,16 @@
+[package]
+name = "bewee-core"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ed25519-dalek = { version = "=2.2.0", features = ["rand_core"] }
+rand_core = { version = "=0.6.4", features = ["getrandom"] }
+sha2 = "=0.10.9"
+zeroize = "=1.9.2"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# rand_core 0.6 uses getrandom 0.2; browser builds obtain entropy from Web
+# Crypto rather than relying on the unsupported wasm-unknown-unknown default.
+getrandom = { version = "=0.2.17", features = ["js"] }
