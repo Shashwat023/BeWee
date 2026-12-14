@@ -27,6 +27,7 @@ android {
 dependencies {
     // UniFFI-generated Kotlin calls native code through JNA.
     implementation("net.java.dev.jna:jna:5.17.0@aar")
+    implementation("androidx.biometric:biometric:1.1.0")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
 }

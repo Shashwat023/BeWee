@@ -150,6 +150,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "bewee-core"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "getrandom 0.2.17",
+ "rand_core 0.6.4",
+ "sha2 0.10.9",
+ "zeroize",
+]
+
+[[package]]
 name = "bindgen"
 version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1350,8 +1361,10 @@ dependencies = [
 name = "mls-ffi"
 version = "0.1.0"
 dependencies = [
+ "bewee-core",
  "mls-spike",
  "uniffi",
+ "zeroize",
 ]
 
 [[package]]

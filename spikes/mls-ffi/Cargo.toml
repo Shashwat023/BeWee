@@ -10,5 +10,7 @@ crate-type = ["cdylib", "lib"]
 name = "mls_ffi"
 
 [dependencies]
+bewee-core = { path = "../../crates/bewee-core" }
 mls-spike = { path = "../mls-spike" }
 uniffi = "0.33"
+zeroize = "=1.9.2"
